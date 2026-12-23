@@ -53,7 +53,9 @@ function M:exec(file)
         vim.api.nvim_buf_set_name(bufnr, file)
     end
     local buflines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
-    local result = command.exec(self, { table.concat(buflines, "\n") })
+    -- Template on stdin: as an argument, content starting with `-` (e.g. YAML
+    -- `---`) parses as flags and size is capped by the argv limit
+    local result = command.exec(self, {}, buflines)
     if not result.success or #result.data == 0 then
         return result
     end
