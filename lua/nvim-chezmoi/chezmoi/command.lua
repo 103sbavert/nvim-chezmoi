@@ -143,9 +143,10 @@ end
 
 ---@param args? string[]
 ---@param callback? fun(result: ChezmoiCommandResult)
+---@param stdin? string[]|string Not part of the cache key, so bypasses cache.
 ---@return vim.SystemObj? Process handle, `nil` on cache hit.
-function M:async(args, callback)
-    if self.cacheable then
+function M:async(args, callback, stdin)
+    if self.cacheable and stdin == nil then
         local cached = cache.find_success(self.cmd, full_args(self, args))
         if cached then
             if callback then
@@ -165,7 +166,7 @@ function M:async(args, callback)
         end)
     end
 
-    return job.run_async(full_argv(self, args), nil, nil, callback)
+    return job.run_async(full_argv(self, args), stdin, nil, callback)
 end
 
 return M
