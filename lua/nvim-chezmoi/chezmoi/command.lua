@@ -120,10 +120,11 @@ local function full_argv(self, args)
 end
 
 ---@param args? string[]
----@param stdin? string[]|string
+---@param stdin? string[]|string Not part of the cache key, so bypasses cache.
 ---@return ChezmoiCommandResult
 function M:exec(args, stdin)
-    if self.cacheable then
+    local cacheable = self.cacheable and stdin == nil
+    if cacheable then
         local cached = cache.find_success(self.cmd, full_args(self, args))
         if cached then
             return cached.result
@@ -133,7 +134,7 @@ function M:exec(args, stdin)
     local result = job.run(full_argv(self, args), stdin)
     if not result.success then
         log.error(result.data)
-    elseif self.cacheable then
+    elseif cacheable then
         cache.new(self.cmd, full_args(self, args), result)
     end
 
